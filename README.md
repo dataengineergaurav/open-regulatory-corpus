@@ -224,6 +224,22 @@ Each release also ships a **changelog** (`changelog-<run_id>.md`) listing the do
 
 A weekly **gap watch** re-probes the empty frameworks and opens an issue if one starts serving text, so recovery is noticed rather than missed.
 
+### Using the agents (review-only)
+
+This repo includes an `AGENTS.md` contract and a `compliance-officer` skill (`.commandcode/skills/compliance-officer/`). Agents produce **proposals/diffs only** — they never edit `data/sources.json`, crawl/build/publish, or commit.
+
+Run in this order:
+1. **Baseline (read-only):** `pixi run python .commandcode/skills/compliance-officer/scripts/state_snapshot.py` then `pixi run verify-sources && pixi run probe-gaps`.
+2. **Gap recovery (credibility):** recover the open gaps in `data/stats/gaps.csv` (currently `BR-LGPD, SG-MODEL-AI, ECOA-REG-B, NAIC-AI, NYDFS-500`) with verified, fetchable authoritative URLs/mirrors.
+3. **Currency sweep (relevance):** currency-check the AI Governance set (EU AI Act, NIST AI RMF/AI 600-1, OMB M-25-21/22, OWASP LLM, CO/TX/SG).
+4. **Market watch → source scout:** produce a relevance brief and vetted new-source candidates (exact `sources.json` JSON), then stop for review.
+5. **Human-approved apply:** apply a tier → `pixi run validate-sources` → `RUN_ID=YYYY-MM-DD pixi run pipeline` → `pixi run verify` → `pixi run detect-drift` / `pixi run check-docs`.
+
+Example invocations:
+- `Use compliance-officer. Mode=gap-recovery. Targets=BR-LGPD,SG-MODEL-AI,ECOA-REG-B,NAIC-AI,NYDFS-500. Read-only: verify candidate authoritative URLs by fetching real text. Return the Standard deliverable with exact sources.json JSON objects/mirrors. No edits, no pipeline.`
+- `Use compliance-officer. Mode=currency-check. Domain=AI Governance (NIST-AI-RMF,NIST-AI-600-1,EU-AI-ACT,OMB-M25-21,OMB-M25-22,OWASP-LLM-2026,CO-AI,TX-TRAIGA,SG-MODEL-AI). Check 2026 changes vs authoritative sources; return Standard deliverable + exact JSON diffs. No edits.`
+- `Use market-watch. Produce a 2026 AI-reg market relevance brief mapped to this corpus (R#s), then hand off vetted candidates as source-scout proposals (exact JSON). Review-only.`
+
 Want to add a framework? Add one object to [`data/sources.json`](data/sources.json) and open a PR — the spider is fully data-driven. See [`docs/ARCHITECTURE.md#extending-the-corpus`](docs/ARCHITECTURE.md#extending-the-corpus).
 
 ---
